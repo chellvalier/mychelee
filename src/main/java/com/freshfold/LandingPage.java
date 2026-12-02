@@ -3,14 +3,20 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package com.freshfold;
+import javax.swing.SwingConstants;
 import javax.swing.ImageIcon;
 import java.awt.Image;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JLabel;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.awt.Font;
+import java.awt.Color;
+import javax.swing.BorderFactory;
+import javax.swing.JTextArea;
 
 /**
  *
@@ -22,13 +28,28 @@ public class LandingPage extends javax.swing.JFrame {
      * Creates new form LandingPage
      */
 private boolean sudahLogin = false;
+private String usernameAktif = "";
+private JScrollPane mainScrollPane;
+
 public LandingPage(boolean sudahLogin) {
+    this(sudahLogin, "");
+}
+
+public LandingPage(boolean sudahLogin, String username) {
     this();
 
     this.sudahLogin = sudahLogin;
+    this.usernameAktif = username;
 
     if (sudahLogin) {
         jButton1.setText("LOG OUT");
+
+        lblGreeting.setText(
+            "SELAMAT DATANG, " + username.toUpperCase() + "!"
+        );
+
+        jButton1.setBackground(new Color(220, 53, 69));
+        jButton1.setForeground(Color.WHITE);
     }
 }
 
@@ -48,15 +69,68 @@ public LandingPage() {
     setupScrollPane();
     aturNavbarLayout();
     aturHeroLayout();
+    aturFontHero();
     aturServicesLayout();
+    aturGambarServices();
     aturAdvantagesLayout();
+    aturNavigasiKlik();
 
     setSize(1000, 750);
     setLocationRelativeTo(null);
 }
 
-private void setupScrollPane() {
+private void aturFontHero() {
+    lblGreeting.setFont(
+        new Font("Segoe UI", Font.BOLD, 16)
+    );
 
+    lblGreeting.setForeground(
+        new Color(35, 91, 135)
+    );
+
+    lblHeroTitle.setFont(
+        new Font("Segoe UI", Font.BOLD, 34)
+    );
+
+    lblHeroTitle.setForeground(
+        new Color(35, 55, 75)
+    );
+
+    lblHeroTitle1.setFont(
+        new Font("Segoe UI", Font.BOLD, 34)
+    );
+
+    lblHeroTitle1.setForeground(
+        new Color(35, 55, 75)
+    );
+
+    lblHeroDesc.setFont(
+        new Font("Segoe UI", Font.PLAIN, 18)
+    );
+
+    lblHeroDesc.setForeground(
+        new Color(90, 110, 130)
+    );
+
+    btnPesanSekarang.setFont(
+        new Font("Segoe UI", Font.BOLD, 16)
+    );
+
+    btnPesanSekarang.setBackground(
+        new Color(35, 91, 135)
+    );
+
+    btnPesanSekarang.setForeground(Color.WHITE);
+    btnPesanSekarang.setFocusPainted(false);
+    btnPesanSekarang.setBorderPainted(false);
+    btnPesanSekarang.setOpaque(true);
+
+    btnCekHarga.setFont(
+        new Font("Segoe UI", Font.BOLD, 15)
+    );
+}
+
+private void setupScrollPane() {
     JPanel contentPanel = new JPanel();
     contentPanel.setLayout(
         new javax.swing.BoxLayout(
@@ -65,19 +139,19 @@ private void setupScrollPane() {
         )
     );
 
-    pnlHero.setPreferredSize(new Dimension(1000, 450));
+    pnlHero.setPreferredSize(new Dimension(1000, 650));
     pnlHero.setMaximumSize(
-        new Dimension(Integer.MAX_VALUE, 450)
+        new Dimension(Integer.MAX_VALUE, 650)
     );
 
-    pnlServices.setPreferredSize(new Dimension(1000, 300));
+    pnlServices.setPreferredSize(new Dimension(1000, 470));
     pnlServices.setMaximumSize(
-        new Dimension(Integer.MAX_VALUE, 300)
+        new Dimension(Integer.MAX_VALUE, 470)
     );
 
-    pnlAdvantages.setPreferredSize(new Dimension(1000, 250));
+    pnlAdvantages.setPreferredSize(new Dimension(1000, 360));
     pnlAdvantages.setMaximumSize(
-        new Dimension(Integer.MAX_VALUE, 250)
+        new Dimension(Integer.MAX_VALUE, 360)
     );
 
     jPanel1.setPreferredSize(new Dimension(1000, 192));
@@ -90,17 +164,17 @@ private void setupScrollPane() {
     contentPanel.add(pnlAdvantages);
     contentPanel.add(jPanel1);
 
-    JScrollPane scrollPane = new JScrollPane(contentPanel);
+    mainScrollPane = new JScrollPane(contentPanel);
 
-    scrollPane.setVerticalScrollBarPolicy(
+    mainScrollPane.setVerticalScrollBarPolicy(
         JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
     );
 
-    scrollPane.setHorizontalScrollBarPolicy(
+    mainScrollPane.setHorizontalScrollBarPolicy(
         JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
     );
 
-    scrollPane.setBorder(null);
+    mainScrollPane.setBorder(null);
 
     pnlNavbar.setPreferredSize(new Dimension(1000, 80));
 
@@ -108,7 +182,7 @@ private void setupScrollPane() {
     getContentPane().setLayout(new BorderLayout());
 
     getContentPane().add(pnlNavbar, BorderLayout.NORTH);
-    getContentPane().add(scrollPane, BorderLayout.CENTER);
+    getContentPane().add(mainScrollPane, BorderLayout.CENTER);
 
     revalidate();
     repaint();
@@ -177,39 +251,117 @@ private void aturNavbarLayout() {
     });
 }
 
-private void aturHeroLayout() {
+private void aturNavigasiKlik() {
+    aturMenu(lblBeranda, () -> scrollKe(pnlHero));
+    aturMenu(lblLayanan, () -> scrollKe(pnlServices));
+    aturMenu(lblTentang, () -> scrollKe(pnlAdvantages));
+    aturMenu(lblProfil, () -> tampilkanProfil());
+}
 
+private void aturMenu(JLabel label, Runnable aksi) {
+
+    label.setCursor(
+        new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR)
+    );
+
+    label.addMouseListener(new java.awt.event.MouseAdapter() {
+
+        @Override
+        public void mouseClicked(java.awt.event.MouseEvent e) {
+            aksi.run();
+        }
+
+        @Override
+        public void mouseEntered(java.awt.event.MouseEvent e) {
+            label.setForeground(new Color(190, 220, 245));
+        }
+
+        @Override
+        public void mouseExited(java.awt.event.MouseEvent e) {
+            label.setForeground(Color.WHITE);
+        }
+    });
+}
+
+private void scrollKe(JPanel section) {
+
+    java.awt.Point posisi = new java.awt.Point(
+        0, section.getY()
+    );
+
+    mainScrollPane.getViewport().setViewPosition(posisi);
+}
+
+private void tampilkanProfil() {
+
+    String informasi;
+
+    if (sudahLogin) {
+        informasi = "Username: " + usernameAktif;
+    } else {
+        informasi = "Silakan login untuk melihat informasi akun.";
+    }
+
+    javax.swing.JOptionPane.showMessageDialog(
+        this,
+        informasi,
+        "Profil Pengguna",
+        javax.swing.JOptionPane.INFORMATION_MESSAGE
+    );
+}       
+
+private void aturHeroLayout() {
     pnlHero.setLayout(null);
 
     pnlHero.addComponentListener(new ComponentAdapter() {
         @Override
         public void componentResized(ComponentEvent e) {
-
             int width = pnlHero.getWidth();
+            int height = pnlHero.getHeight();
 
-            // Posisi teks di sebelah kiri
+            int left = (int)(width * 0.05);
+            int textWidth = (int)(width * 0.52);
+
+            // Menghitung posisi tengah vertikal
+            int startY = (height - 290) / 2;
+
+            // Welcome
             lblGreeting.setBounds(
-                (int)(width * 0.05), 110, 350, 25
+                left, startY, textWidth, 30
             );
 
+            // Judul baris pertama
             lblHeroTitle.setBounds(
-                (int)(width * 0.05), 145, 450, 50
+                left, startY + 45, textWidth, 50
             );
 
+            // Judul baris kedua
+            lblHeroTitle1.setBounds(
+                left, startY + 95, textWidth, 50
+            );
+
+            // Deskripsi
             lblHeroDesc.setBounds(
-                (int)(width * 0.05), 205, 450, 35
+                left, startY + 160, textWidth, 40
             );
 
+            // Tombol
             btnPesanSekarang.setBounds(
-                (int)(width * 0.05), 285, 150, 40
+                left, startY + 225, 190, 50
             );
 
-            // Posisi gambar di sebelah kanan
+            btnCekHarga.setBounds(
+                left + 210, startY + 225, 130, 50
+            );
+
+            // Gambar di tengah vertikal
             int imageSize = 350;
 
             lblHeroImage.setBounds(
-                (int)(width * 0.62), 50,
-                imageSize, imageSize
+                (int)(width * 0.62),
+                (height - imageSize) / 2,
+                imageSize,
+                imageSize
             );
 
             pnlHero.revalidate();
@@ -219,9 +371,98 @@ private void aturHeroLayout() {
 }
 
 
-private void aturServicesLayout() {
 
+private void aturServicesLayout() {
     pnlServices.setLayout(null);
+
+    pnlKiloan.setLayout(null);
+    pnlExpress.setLayout(null);
+    pnlBedcover.setLayout(null);
+
+    Color cardColor = new Color(234, 244, 255);
+    Color borderColor = new Color(215, 230, 245);
+    
+    lblServicesTitle.setFont(
+        new Font("Segoe UI", Font.BOLD, 32)
+    );
+
+    lblServicesDesc.setFont(
+        new Font("Segoe UI", Font.PLAIN, 19)
+    );
+
+    lblServicesTitle.setForeground(
+        new Color(35, 55, 75)
+    );
+
+    lblServicesDesc.setForeground(
+        new Color(75, 95, 115)
+    );
+
+    lblServicesTitle.setHorizontalAlignment(
+    SwingConstants.CENTER
+    );
+
+    lblServicesDesc.setHorizontalAlignment(
+    SwingConstants.CENTER
+    );
+
+    JPanel[] cards = {
+        pnlKiloan, pnlExpress, pnlBedcover
+    };
+
+    for (JPanel card : cards) {
+        card.setBackground(cardColor);
+        card.setBorder(
+            BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(borderColor),
+                BorderFactory.createEmptyBorder(10, 10, 10, 10)
+            )
+        );
+    }
+
+    JLabel[] titles = {
+        lblKiloan, lblExpress, lblBedcover
+    };
+
+    for (JLabel title : titles) {
+        title.setFont(new Font("Segoe UI", Font.BOLD, 21));
+        title.setForeground(new Color(35, 91, 135));
+        title.setHorizontalAlignment(SwingConstants.CENTER);
+    }
+
+    JTextArea[] descriptions = {
+        txtKiloanDesc, lblExpressDesc, lblBedcoverDesc
+    };
+
+    for (JTextArea area : descriptions) {
+        area.setFont(new Font("Segoe UI", Font.PLAIN, 17));
+        area.setForeground(new Color(75, 95, 115));
+        area.setBorder(null);
+        area.setOpaque(false);
+        area.setEditable(false);
+        area.setLineWrap(true);
+        area.setWrapStyleWord(true);
+        area.setFocusable(false);
+        area.setCaretPosition(0);
+    }
+
+    JScrollPane[] scrollPanes = {
+        jScrollPane1, jScrollPane2, jScrollPane4
+    };
+
+    for (JScrollPane scroll : scrollPanes) {
+        scroll.setBorder(null);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+
+        scroll.setVerticalScrollBarPolicy(
+            JScrollPane.VERTICAL_SCROLLBAR_NEVER
+        );
+
+        scroll.setHorizontalScrollBarPolicy(
+            JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+        );
+    }
 
     pnlServices.addComponentListener(new ComponentAdapter() {
         @Override
@@ -229,44 +470,51 @@ private void aturServicesLayout() {
 
             int width = pnlServices.getWidth();
 
-            // Judul dan deskripsi di tengah
+            // Judul dan deskripsi section
             lblServicesTitle.setBounds(
-                0, 30, width, 35
+                0, 25, width, 45
             );
 
             lblServicesDesc.setBounds(
-                0, 70, width, 30
+                0, 75, width, 35
             );
 
             lblServicesTitle.setHorizontalAlignment(
-                javax.swing.SwingConstants.CENTER
+                SwingConstants.CENTER
             );
 
             lblServicesDesc.setHorizontalAlignment(
-                javax.swing.SwingConstants.CENTER
+                SwingConstants.CENTER
             );
 
-            // Mengatur posisi kartu layanan
-            int cardWidth = 176;
-            int cardHeight = 148;
-            int gap = 54;
+            int cardWidth = 260;
+            int cardHeight = 280;
+            int gap = 35;
 
             int totalWidth = (cardWidth * 3) + (gap * 2);
             int startX = (width - totalWidth) / 2;
 
             pnlKiloan.setBounds(
-                startX, 130, cardWidth, cardHeight
+                startX, 145, cardWidth, cardHeight
             );
 
             pnlExpress.setBounds(
-                startX + cardWidth + gap, 130,
-                cardWidth, cardHeight
+                startX + cardWidth + gap,
+                145, cardWidth, cardHeight
             );
 
             pnlBedcover.setBounds(
-                startX + (cardWidth + gap) * 2, 130,
-                cardWidth, cardHeight
+                startX + (cardWidth + gap) * 2,
+                145, cardWidth, cardHeight
             );
+
+            lblKiloan.setBounds(10, 115, 240, 35);
+            lblExpress.setBounds(10, 115, 240, 35);
+            lblBedcover.setBounds(10, 115, 240, 35);
+
+            jScrollPane1.setBounds(20, 160, 220, 100);
+            jScrollPane2.setBounds(20, 160, 220, 100);
+            jScrollPane4.setBounds(20, 160, 220, 100);
 
             pnlServices.revalidate();
             pnlServices.repaint();
@@ -275,10 +523,123 @@ private void aturServicesLayout() {
 }
 
 
+private void aturGambarServices() {
+    tambahkanGambar(
+        pnlKiloan, "/images/kiloan.png"
+    );
+
+    tambahkanGambar(
+        pnlExpress, "/images/express.png"
+    );
+
+    tambahkanGambar(
+        pnlBedcover, "/images/bedcover.png"
+    );
+}
+
+private void tambahkanGambar(JPanel panel, String path) {
+    JLabel gambar = new JLabel();
+
+    java.net.URL url = getClass().getResource(path);
+
+    if (url == null) {
+        System.out.println("Gambar tidak ditemukan: " + path);
+        return;
+    }
+
+    ImageIcon icon = new ImageIcon(url);
+
+    Image scaledImage = icon.getImage().getScaledInstance(
+        120, 95, Image.SCALE_SMOOTH
+    );
+
+    gambar.setIcon(new ImageIcon(scaledImage));
+    gambar.setHorizontalAlignment(SwingConstants.CENTER);
+
+    panel.add(gambar);
+    gambar.setBounds(70, 10, 120, 95);
+}
+
 
 private void aturAdvantagesLayout() {
 
     pnlAdvantages.setLayout(null);
+    pnlAdvantages.setBackground(new Color(234, 244, 255));
+
+    // Judul section
+    lblAdvantagesTitle.setFont(
+        new Font("Segoe UI", Font.BOLD, 32)
+    );
+
+    lblAdvantagesTitle.setForeground(
+        new Color(35, 55, 75)
+    );
+
+    lblAdvantagesTitle.setHorizontalAlignment(
+        SwingConstants.CENTER
+    );
+
+    // Judul keunggulan
+    JLabel[] titles = {
+        lblAdvantage1,
+        lblAdvantage2,
+        lblAdvantage3
+    };
+
+    for (JLabel title : titles) {
+        title.setFont(
+            new Font("Segoe UI", Font.BOLD, 20)
+        );
+
+        title.setForeground(
+            new Color(35, 91, 135)
+        );
+
+        title.setHorizontalAlignment(
+            SwingConstants.CENTER
+        );
+    }
+
+    // Deskripsi keunggulan
+    JLabel[] descriptions = {
+        lblAdvantageDesc1,
+        lblAdvantageDesc2,
+        lblAdvantageDesc3
+    };
+
+    for (JLabel desc : descriptions) {
+        desc.setFont(
+            new Font("Segoe UI", Font.PLAIN, 16)
+        );
+
+        desc.setForeground(
+            new Color(75, 95, 115)
+        );
+
+        desc.setHorizontalAlignment(
+            SwingConstants.CENTER
+        );
+    }
+
+    // Simbol nomor untuk setiap keunggulan
+    JLabel[] icons = {
+        new JLabel("01"),
+        new JLabel("02"),
+        new JLabel("03")
+    };
+
+    for (JLabel icon : icons) {
+        icon.setFont(
+            new Font("Segoe UI", Font.BOLD, 22)
+        );
+
+        icon.setForeground(Color.WHITE);
+        icon.setBackground(new Color(35, 91, 135));
+        icon.setOpaque(true);
+        icon.setHorizontalAlignment(SwingConstants.CENTER);
+
+        pnlAdvantages.add(icon);
+    }
 
     pnlAdvantages.addComponentListener(new ComponentAdapter() {
         @Override
@@ -286,69 +647,33 @@ private void aturAdvantagesLayout() {
 
             int width = pnlAdvantages.getWidth();
 
-            // Judul utama
+            // Judul section
             lblAdvantagesTitle.setBounds(
-                0, 30, width, 40
+                0, 35, width, 45
             );
 
-            lblAdvantagesTitle.setHorizontalAlignment(
-                javax.swing.SwingConstants.CENTER
-            );
+            // Ukuran dan jarak kolom
+            int columnWidth = 280;
+            int gap = 45;
 
-            // Pengaturan tiga kolom
-            int margin = (int)(width * 0.06);
-            int gap = 30;
+            int totalWidth = (columnWidth * 3) + (gap * 2);
+            int startX = (width - totalWidth) / 2;
 
-            int columnWidth =
-                (width - (2 * margin) - (2 * gap)) / 3;
+            // Posisi setiap keunggulan
+            for (int i = 0; i < 3; i++) {
 
-            int titleY = 105;
-            int descY = 145;
+                int x = startX + (columnWidth + gap) * i;
 
-            // Kolom pertama
-            lblAdvantage1.setBounds(
-                margin, titleY, columnWidth, 35
-            );
+                icons[i].setBounds(
+                    x + 110, 115, 60, 60
+                );
 
-            lblAdvantageDesc1.setBounds(
-                margin, descY, columnWidth, 45
-            );
+                titles[i].setBounds(
+                    x, 195, columnWidth, 35
+                );
 
-            // Kolom kedua
-            lblAdvantage2.setBounds(
-                margin + columnWidth + gap,
-                titleY, columnWidth, 35
-            );
-
-            lblAdvantageDesc2.setBounds(
-                margin + columnWidth + gap,
-                descY, columnWidth, 45
-            );
-
-            // Kolom ketiga
-            lblAdvantage3.setBounds(
-                margin + (columnWidth + gap) * 2,
-                titleY, columnWidth, 35
-            );
-
-            lblAdvantageDesc3.setBounds(
-                margin + (columnWidth + gap) * 2,
-                descY, columnWidth, 45
-            );
-
-            // Semua teks rata tengah
-            javax.swing.JLabel[] labels = {
-                lblAdvantage1,
-                lblAdvantage2,
-                lblAdvantage3,
-                lblAdvantageDesc1,
-                lblAdvantageDesc2,
-                lblAdvantageDesc3
-            };
-
-            for (javax.swing.JLabel label : labels) {
-                label.setHorizontalAlignment(
-                    javax.swing.SwingConstants.CENTER
+                descriptions[i].setBounds(
+                    x, 240, columnWidth, 50
                 );
             }
 
@@ -357,6 +682,7 @@ private void aturAdvantagesLayout() {
         }
     });
 }
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -380,6 +706,8 @@ private void aturAdvantagesLayout() {
         lblHeroDesc = new javax.swing.JLabel();
         lblHeroImage = new javax.swing.JLabel();
         btnPesanSekarang = new javax.swing.JButton();
+        lblHeroTitle1 = new javax.swing.JLabel();
+        btnCekHarga = new javax.swing.JButton();
         pnlServices = new javax.swing.JPanel();
         lblServicesTitle = new javax.swing.JLabel();
         lblServicesDesc = new javax.swing.JLabel();
@@ -413,26 +741,27 @@ private void aturAdvantagesLayout() {
         setBackground(new java.awt.Color(255, 255, 255));
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        pnlNavbar.setBackground(new java.awt.Color(255, 255, 255));
+        pnlNavbar.setBackground(new java.awt.Color(35, 91, 135));
+        pnlNavbar.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
 
         lblLogo.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblLogo.setForeground(new java.awt.Color(36, 91, 133));
+        lblLogo.setForeground(new java.awt.Color(255, 255, 255));
         lblLogo.setText("LAUNDRITIFY");
 
         lblBeranda.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        lblBeranda.setForeground(new java.awt.Color(82, 98, 115));
+        lblBeranda.setForeground(new java.awt.Color(255, 255, 255));
         lblBeranda.setText("Beranda");
 
         lblLayanan.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        lblLayanan.setForeground(new java.awt.Color(82, 98, 115));
+        lblLayanan.setForeground(new java.awt.Color(255, 255, 255));
         lblLayanan.setText("Layanan");
 
         lblTentang.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        lblTentang.setForeground(new java.awt.Color(82, 98, 115));
+        lblTentang.setForeground(new java.awt.Color(255, 255, 255));
         lblTentang.setText("Tentang Kami");
 
         lblProfil.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        lblProfil.setForeground(new java.awt.Color(82, 98, 115));
+        lblProfil.setForeground(new java.awt.Color(255, 255, 255));
         lblProfil.setText("Profil");
 
         jButton1.setBackground(new java.awt.Color(85, 88, 217));
@@ -462,7 +791,7 @@ private void aturAdvantagesLayout() {
                 .addComponent(lblProfil)
                 .addGap(18, 18, 18)
                 .addComponent(jButton1)
-                .addContainerGap(303, Short.MAX_VALUE))
+                .addContainerGap(299, Short.MAX_VALUE))
         );
         pnlNavbarLayout.setVerticalGroup(
             pnlNavbarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -475,7 +804,7 @@ private void aturAdvantagesLayout() {
                     .addComponent(lblTentang)
                     .addComponent(lblProfil)
                     .addComponent(jButton1))
-                .addContainerGap(25, Short.MAX_VALUE))
+                .addContainerGap(21, Short.MAX_VALUE))
         );
 
         getContentPane().add(pnlNavbar, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1000, 80));
@@ -490,13 +819,13 @@ private void aturAdvantagesLayout() {
 
         lblHeroTitle.setFont(new java.awt.Font("Segoe UI", 1, 28)); // NOI18N
         lblHeroTitle.setForeground(new java.awt.Color(36, 55, 70));
-        lblHeroTitle.setText("Laundry made Easy!");
+        lblHeroTitle.setText("LAUNDRY Rapih tanpa");
         pnlHero.add(lblHeroTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 117, -1, -1));
 
-        lblHeroDesc.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblHeroDesc.setFont(new java.awt.Font("Yu Gothic UI", 0, 14)); // NOI18N
         lblHeroDesc.setForeground(new java.awt.Color(82, 98, 115));
-        lblHeroDesc.setText("Solusi praktis untuk kebutuhan Laundry anda.");
-        pnlHero.add(lblHeroDesc, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 161, -1, -1));
+        lblHeroDesc.setText("cuci, setrika, dan antar - SEMUANYA KAMI URUS!");
+        pnlHero.add(lblHeroDesc, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 210, -1, -1));
 
         lblHeroImage.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblHeroImage.setPreferredSize(new java.awt.Dimension(350, 350));
@@ -506,8 +835,17 @@ private void aturAdvantagesLayout() {
         btnPesanSekarang.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         btnPesanSekarang.setForeground(new java.awt.Color(255, 255, 255));
         btnPesanSekarang.setText("Pesan Sekarang");
-        btnPesanSekarang.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
-        pnlHero.add(btnPesanSekarang, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 262, -1, -1));
+        btnPesanSekarang.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        pnlHero.add(btnPesanSekarang, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 262, 120, 30));
+
+        lblHeroTitle1.setFont(new java.awt.Font("Segoe UI", 1, 28)); // NOI18N
+        lblHeroTitle1.setForeground(new java.awt.Color(36, 55, 70));
+        lblHeroTitle1.setText("Keluar RUMAH");
+        pnlHero.add(lblHeroTitle1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 160, -1, -1));
+
+        btnCekHarga.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnCekHarga.setText("cek harga");
+        pnlHero.add(btnCekHarga, new org.netbeans.lib.awtextra.AbsoluteConstraints(165, 267, -1, -1));
 
         getContentPane().add(pnlHero, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 80, 1000, 450));
 
@@ -729,11 +1067,11 @@ private void aturAdvantagesLayout() {
                         .addGap(292, 292, 292)
                         .addComponent(lblAdvantage3))
                     .addGroup(pnlAdvantagesLayout.createSequentialGroup()
-                        .addGap(200, 200, 200)
-                        .addComponent(lblAdvantagesTitle))
-                    .addGroup(pnlAdvantagesLayout.createSequentialGroup()
                         .addGap(261, 261, 261)
-                        .addComponent(lblAdvantageDesc3)))
+                        .addComponent(lblAdvantageDesc3))
+                    .addGroup(pnlAdvantagesLayout.createSequentialGroup()
+                        .addGap(221, 221, 221)
+                        .addComponent(lblAdvantagesTitle)))
                 .addGap(420, 420, 420))
         );
         pnlAdvantagesLayout.setVerticalGroup(
@@ -787,7 +1125,7 @@ private void aturAdvantagesLayout() {
                     .addComponent(lblFooterDesc)
                     .addComponent(lblFooterLogo)
                     .addComponent(lblCopyright))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(765, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -870,6 +1208,7 @@ private void aturAdvantagesLayout() {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCekHarga;
     private javax.swing.JButton btnPesanSekarang;
     private javax.swing.JButton jButton1;
     private javax.swing.JPanel jPanel1;
@@ -896,6 +1235,7 @@ private void aturAdvantagesLayout() {
     private javax.swing.JLabel lblHeroDesc;
     private javax.swing.JLabel lblHeroImage;
     private javax.swing.JLabel lblHeroTitle;
+    private javax.swing.JLabel lblHeroTitle1;
     private javax.swing.JLabel lblKiloan;
     private javax.swing.JLabel lblLayanan;
     private javax.swing.JLabel lblLogo;

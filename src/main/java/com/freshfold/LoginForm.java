@@ -15,7 +15,8 @@ public class LoginForm extends javax.swing.JFrame {
      */
     public LoginForm() {
         initComponents();
-        
+        aturTampilanLogin();
+
         setTitle("Login - Laundritify");
         setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
         setLocationRelativeTo(null);
@@ -97,17 +98,102 @@ public class LoginForm extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void aturTampilanLogin() {
+        getContentPane().removeAll();
+        getContentPane().setLayout(new java.awt.BorderLayout());
+        getContentPane().setBackground(new java.awt.Color(247, 249, 252));
+
+        javax.swing.JPanel pnlCenter = new javax.swing.JPanel(
+            new java.awt.GridBagLayout()
+        );
+        pnlCenter.setBackground(new java.awt.Color(247, 249, 252));
+
+        javax.swing.JPanel pnlLogin = new javax.swing.JPanel(null);
+        pnlLogin.setPreferredSize(new java.awt.Dimension(560, 390));
+        pnlLogin.setBackground(java.awt.Color.WHITE);
+
+        pnlLogin.setBorder(
+            javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createLineBorder(
+                    new java.awt.Color(220, 228, 238)
+                ),
+                javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10)
+            )
+        );
+
+        jLabel1.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 30));
+        jLabel1.setForeground(new java.awt.Color(35, 55, 75));
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+
+        javax.swing.JLabel[] labels = {jLabel2, jLabel3};
+
+        for (javax.swing.JLabel label : labels) {
+            label.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 15));
+            label.setForeground(new java.awt.Color(75, 90, 105));
+        }
+
+        javax.swing.JTextField[] fields = {txtUname, txtPass};
+
+        for (javax.swing.JTextField field : fields) {
+            field.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 14));
+            field.setBackground(java.awt.Color.WHITE);
+            field.setBorder(
+                javax.swing.BorderFactory.createCompoundBorder(
+                    javax.swing.BorderFactory.createLineBorder(
+                        new java.awt.Color(210, 220, 230)
+                    ),
+                    javax.swing.BorderFactory.createEmptyBorder(5, 10, 5, 10)
+                )
+            );
+        }
+
+        jButton1.setText("LOGIN");
+        jButton1.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 14));
+        jButton1.setBackground(new java.awt.Color(35, 91, 135));
+        jButton1.setForeground(java.awt.Color.WHITE);
+        jButton1.setPreferredSize(new java.awt.Dimension(150, 42));
+        jButton1.setFocusPainted(false);
+        jButton1.setBorderPainted(false);
+        jButton1.setCursor(
+            new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR)
+        );
+
+        jLabel1.setBounds(30, 35, 500, 45);
+
+        jLabel2.setBounds(65, 125, 110, 30);
+        txtUname.setBounds(190, 120, 300, 38);
+
+        jLabel3.setBounds(65, 195, 110, 30);
+        txtPass.setBounds(190, 190, 300, 38);
+
+        jButton1.setBounds(205, 275, 150, 42);
+
+        pnlLogin.add(jLabel1);
+        pnlLogin.add(jLabel2);
+        pnlLogin.add(txtUname);
+        pnlLogin.add(jLabel3);
+        pnlLogin.add(txtPass);
+        pnlLogin.add(jButton1);
+
+        pnlCenter.add(pnlLogin);
+
+        getContentPane().add(pnlCenter, java.awt.BorderLayout.CENTER);
+
+        getContentPane().revalidate();
+        getContentPane().repaint();
+    }
+    
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {                                         
         
         String username = txtUname.getText().trim();
-    String password = txtPass.getText().trim();
+        String password = txtPass.getText().trim();
 
-    if (username.isEmpty() || password.isEmpty()) {
-        javax.swing.JOptionPane.showMessageDialog(
-            this, "Username dan password wajib diisi"
-        );
-        return;
-    }
+        if (username.isEmpty() || password.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this, "Username dan password wajib diisi"
+            );
+            return;
+        }
 
     String url = "jdbc:mysql://localhost:3306/laundritify";
 
@@ -124,11 +210,17 @@ public class LoginForm extends javax.swing.JFrame {
 
         try (java.sql.ResultSet rs = ps.executeQuery()) {
             if (rs.next()) {
-                javax.swing.JOptionPane.showMessageDialog(
-        this, "Login berhasil! Selamat datang, " + username
+                LandingPage landing = new LandingPage(true, username);
+                landing.setDefaultCloseOperation(
+                    javax.swing.JFrame.EXIT_ON_CLOSE
                 );
 
-            LandingPage landing = new LandingPage(true);
+                landing.setExtendedState(
+                    javax.swing.JFrame.MAXIMIZED_BOTH
+                );
+
+                landing.setVisible(true);
+                this.dispose();
             landing.setDefaultCloseOperation(
         javax.swing.JFrame.EXIT_ON_CLOSE
             );

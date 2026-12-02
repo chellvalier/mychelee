@@ -6,6 +6,17 @@ package com.freshfold;
 import com.freshfold.dao.PenggunaDAO;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import javax.swing.JOptionPane;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+
 /**
  *
  * @author THINKPAD
@@ -17,6 +28,10 @@ public class RegisterForm extends javax.swing.JFrame {
      */
     public RegisterForm() {
         initComponents();
+        aturTampilan();
+        
+        setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -250,7 +265,138 @@ public class RegisterForm extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+    
+    private void aturTampilan() {
+        getContentPane().setLayout(new java.awt.GridLayout(1, 2));
 
+        pnlRegister.setBackground(new Color(247, 249, 252));
+        pnlWelcome.setBackground(new Color(35, 91, 135));
+
+        pnlRegister.setLayout(null);
+        pnlWelcome.setLayout(null);
+
+        lblRegister.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        lblRegister.setForeground(new Color(35, 55, 75));
+        lblRegister.setHorizontalAlignment(SwingConstants.CENTER);
+
+        lblRegisterDesc.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+        lblRegisterDesc.setForeground(new Color(100, 115, 130));
+        lblRegisterDesc.setHorizontalAlignment(SwingConstants.CENTER);
+
+        JLabel[] labels = {
+            jLabel2, jLabel3, jLabel4, jLabel5,
+            jLabel6, jLabel7, jLabel8
+        };
+
+        for (JLabel label : labels) {
+            label.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+            label.setForeground(new Color(75, 90, 105));
+        }
+
+        JTextField[] fields = {
+            nama_lengkap, txtUname, txtPass,
+            konfirm_pass, email, no_hp, alamat
+        };
+
+        for (JTextField field : fields) {
+            field.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+            field.setBackground(Color.WHITE);
+            field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(210, 220, 230)),
+                BorderFactory.createEmptyBorder(5, 10, 5, 10)
+            ));
+        }
+
+        tombol_daftar.setBackground(new Color(35, 91, 135));
+        tombol_daftar.setForeground(Color.WHITE);
+        tombol_daftar.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        tombol_daftar.setPreferredSize(new Dimension(140, 42));
+        tombol_daftar.setFocusPainted(false);
+        tombol_daftar.setBorderPainted(false);
+        tombol_daftar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        lblWelcome.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        lblWelcome.setForeground(Color.WHITE);
+        lblWelcome.setHorizontalAlignment(SwingConstants.CENTER);
+
+        lblHaveAccount.setFont(new Font("Segoe UI", Font.ITALIC, 16));
+        lblHaveAccount.setForeground(Color.WHITE);
+        lblHaveAccount.setHorizontalAlignment(SwingConstants.CENTER);
+
+        tombol_login.setBackground(Color.WHITE);
+        tombol_login.setForeground(new Color(35, 91, 135));
+        tombol_login.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        tombol_login.setPreferredSize(new Dimension(140, 42));
+        tombol_login.setFocusPainted(false);
+        tombol_login.setBorderPainted(false);
+        tombol_login.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        // Atur posisi komponen ketika ukuran panel berubah
+        pnlRegister.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                aturPosisiRegister();
+            }
+        });
+
+        pnlWelcome.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                aturPosisiWelcome();
+            }
+        });
+    }
+    
+    private void aturPosisiRegister() {
+        int width = pnlRegister.getWidth();
+        int height = pnlRegister.getHeight();
+
+        int inputWidth = Math.min(300, width - 210);
+        int labelWidth = 160;
+        int gap = 20;
+
+        int totalWidth = labelWidth + gap + inputWidth;
+        int startX = (width - totalWidth) / 2;
+
+        int startY = Math.max(25, (height - 550) / 2);
+
+        lblRegister.setBounds(0, startY, width, 40);
+        lblRegisterDesc.setBounds(0, startY + 42, width, 30);
+
+        JLabel[] labels = {
+            jLabel2, jLabel3, jLabel4, jLabel5,
+            jLabel6, jLabel7, jLabel8
+        };
+
+        JTextField[] fields = {
+            nama_lengkap, txtUname, txtPass,
+            konfirm_pass, email, no_hp, alamat
+        };
+
+        int rowHeight = 38;
+        int gapY = 14;
+        int fieldStartY = startY + 115;
+
+        for (int i = 0; i < labels.length; i++) {
+
+            int y = fieldStartY + (i * (rowHeight + gapY));
+
+            labels[i].setBounds(
+                startX, y, labelWidth, rowHeight
+            );
+
+            fields[i].setBounds(
+                startX + labelWidth + gap,
+                y, inputWidth, rowHeight
+            );
+        }
+
+        tombol_daftar.setBounds(
+            (width - 140) / 2,
+            fieldStartY + (7 * (rowHeight + gapY)) + 5,
+            140, 47
+        );
+    }
     private void tombol_loginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tombol_loginActionPerformed
         LoginForm login = new LoginForm();
         login.setVisible(true);
@@ -334,6 +480,26 @@ public class RegisterForm extends javax.swing.JFrame {
             e.printStackTrace();
         }
     }//GEN-LAST:event_tombol_daftarActionPerformed
+    private void aturPosisiWelcome() {
+        int width = pnlWelcome.getWidth();
+        int height = pnlWelcome.getHeight();
+
+        int startY = (height - 130) / 2;
+
+        lblWelcome.setBounds(
+            0, startY, width, 35
+        );
+
+        lblHaveAccount.setBounds(
+            0, startY + 40, width, 30
+        );
+
+        tombol_login.setBounds(
+            (width - 140) / 2,
+            startY + 85,
+            140, 42
+        );
+    }
 
     private void alamatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_alamatActionPerformed
         // TODO add your handling code here:
