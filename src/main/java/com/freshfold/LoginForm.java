@@ -183,17 +183,18 @@ public class LoginForm extends javax.swing.JFrame {
         getContentPane().repaint();
     }
     
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {                                         
-        
-        String username = txtUname.getText().trim();
-        String password = txtPass.getText().trim();
+ 
+private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {
 
-        if (username.isEmpty() || password.isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(
-                this, "Username dan password wajib diisi"
-            );
-            return;
-        }
+    String username = txtUname.getText().trim();
+    String password = txtPass.getText().trim();
+
+    if (username.isEmpty() || password.isEmpty()) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "Username dan password wajib diisi"
+        );
+        return;
+    }
 
     String url = "jdbc:mysql://localhost:3306/laundritify";
 
@@ -209,8 +210,11 @@ public class LoginForm extends javax.swing.JFrame {
         ps.setString(2, password);
 
         try (java.sql.ResultSet rs = ps.executeQuery()) {
+
             if (rs.next()) {
-                LandingPage landing = new LandingPage(true, username);
+                int idPengguna = rs.getInt("id_pengguna");
+                LandingPage landing = new LandingPage(true, username, idPengguna);
+
                 landing.setDefaultCloseOperation(
                     javax.swing.JFrame.EXIT_ON_CLOSE
                 );
@@ -221,16 +225,7 @@ public class LoginForm extends javax.swing.JFrame {
 
                 landing.setVisible(true);
                 this.dispose();
-            landing.setDefaultCloseOperation(
-        javax.swing.JFrame.EXIT_ON_CLOSE
-            );
 
-            landing.setExtendedState(
-        javax.swing.JFrame.MAXIMIZED_BOTH
-        );
-
-        landing.setVisible(true);
-        this.dispose();
             } else {
                 javax.swing.JOptionPane.showMessageDialog(
                     this, "Username atau password salah!"
@@ -244,56 +239,35 @@ public class LoginForm extends javax.swing.JFrame {
         );
     }
 }
+
     /**
      * @param args the command line arguments
+     */    /**
+     * @param args the command line arguments
      */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(LoginForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(LoginForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(LoginForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(LoginForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(LoginForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(LoginForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(LoginForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(LoginForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
 
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new LoginForm().setVisible(true);
+public static void main(String args[]) {
+
+    try {
+        for (javax.swing.UIManager.LookAndFeelInfo info :
+                javax.swing.UIManager.getInstalledLookAndFeels()) {
+
+            if ("Nimbus".equals(info.getName())) {
+                javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                break;
             }
-        });
+        }
+
+    } catch (Exception ex) {
+        java.util.logging.Logger.getLogger(LoginForm.class.getName())
+            .log(java.util.logging.Level.SEVERE, null, ex);
     }
+
+    java.awt.EventQueue.invokeLater(() -> {
+        new LoginForm().setVisible(true);
+    });
+}
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;

@@ -10,11 +10,20 @@ package com.freshfold;
  */
 public class PesananForm extends javax.swing.JFrame {
 
+    private int idPengguna;
     /**
      * Creates new form PesananForm
      */
+    
     public PesananForm() {
+    this(0);
+}
+    public PesananForm(int idPengguna) {
         initComponents();
+        
+        this.idPengguna = idPengguna;
+        
+        btnBuatPesanan.addActionListener(e -> simpanPesanan());
 
         setTitle("Form Pemesanan - Laundritify");
         setDefaultCloseOperation(javax.swing.JFrame.DISPOSE_ON_CLOSE);
@@ -45,6 +54,7 @@ public class PesananForm extends javax.swing.JFrame {
         aturTampilan();
         aturLabelJumlah();
         aturTampilanOngkir();
+       
 
         setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
         setLocationRelativeTo(null);
@@ -59,6 +69,19 @@ public class PesananForm extends javax.swing.JFrame {
                 }
             )
         );
+        
+        btnBatal.addActionListener(e -> {
+        int pilihan = javax.swing.JOptionPane.showConfirmDialog(
+            this,
+            "Apakah kamu yakin ingin membatalkan pesanan?",
+            "Konfirmasi Pembatalan",
+            javax.swing.JOptionPane.YES_NO_OPTION
+        );
+
+        if (pilihan == javax.swing.JOptionPane.YES_OPTION) {
+            dispose();
+        }
+    });
 }
 
     /**
@@ -285,6 +308,210 @@ public class PesananForm extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_btnBatalActionPerformed
 
+private void simpanPesanan() {
+
+    // Validasi pengguna
+    if (idPengguna <= 0) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this,
+            "Silakan login terlebih dahulu!",
+            "Login Diperlukan",
+            javax.swing.JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    // Validasi jumlah
+    if (txtJumlah.getText().trim().isEmpty()) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this,
+            "Jumlah atau berat cucian harus diisi!"
+        );
+        return;
+    }
+
+    try {
+        String layanan = cmbJenisLayanan.getSelectedItem().toString();
+
+        double jumlah = Double.parseDouble(
+            txtJumlah.getText().trim().replace(",", ".")
+        );
+
+        if (jumlah <= 0) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Jumlah harus lebih dari 0!"
+            );
+            return;
+        }
+
+        boolean bedcover = layanan.contains("Bedcover");
+
+        // Bedcover harus menggunakan bilangan bulat
+        if (bedcover && jumlah != Math.floor(jumlah)) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Jumlah bedcover harus berupa bilangan bulat!"
+            );
+            return;
+        }
+
+        // Hitung total cucian
+        double totalHarga = 0;
+
+        switch (layanan) {
+            case "Laundry Kiloan":
+                totalHarga = jumlah * 8000;
+                break;
+
+            case "Laundry Express":
+                totalHarga = jumlah * 12000;
+                break;
+
+            case "Bedcover Single":
+                totalHarga = jumlah * 30000;
+                break;
+
+            case "Bedcover Double":
+                totalHarga = jumlah * 40000;
+                break;
+        }
+
+        // Hitung ongkir
+        double ongkir = rdoAntarJemput.isSelected() ? 10000 : 0;
+
+        // Metode pengambilan
+        String metodePengambilan =
+            rdoAntarJemput.isSelected()
+            ? "Antar Jemput"
+            : "Pick Up";
+
+        // Buat kode pesanan otomatis
+        String kodePesanan = "ORD"
+            + java.util.UUID.randomUUID()
+                .toString()
+                .substring(0, 8)
+                .toUpperCase();
+
+        // Koneksi database
+        String url = "jdbc:mysql://localhost:3306/laundritify";
+
+        String sql = "INSERT INTO pesanan "
+            + "(kode_pesanan, id_pengguna, tanggal_pesanan, "
+            + "jenis_layanan, berat, jumlah_item, total_harga, "
+            + "status_pesanan, ongkir, metode_pengambilan) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+        try (
+            java.sql.Connection conn =
+                java.sql.DriverManager.getConnection(url, "root", "");
+
+            java.sql.PreparedStatement ps =
+            conn.prepareStatement(
+                sql,
+                java.sql.Statement.RETURN_GENERATED_KEYS
+            )
+        ) {
+
+            ps.setString(1, kodePesanan);
+            ps.setInt(2, idPengguna);
+
+            ps.setTimestamp(
+                3,
+                java.sql.Timestamp.valueOf(
+                    java.time.LocalDateTime.now()
+                )
+            );
+
+            ps.setString(4, layanan);
+
+            // Berat dan jumlah item disimpan sesuai layanan
+            if (bedcover) {
+                ps.setNull(5, java.sql.Types.DECIMAL);
+                ps.setInt(6, (int) jumlah);
+            } else {
+                ps.setDouble(5, jumlah);
+                ps.setNull(6, java.sql.Types.INTEGER);
+            }
+
+            ps.setDouble(7, totalHarga);
+            ps.setString(8, "Menunggu");
+            ps.setDouble(9, ongkir);
+            ps.setString(10, metodePengambilan);
+
+            int hasil = ps.executeUpdate();
+
+            if (hasil > 0) {
+
+                try (java.sql.ResultSet rs = ps.getGeneratedKeys()) {
+
+                    if (rs.next()) {
+
+                        int idPesanan = rs.getInt(1);
+                        String sqlNama =
+                            "SELECT nama_lengkap FROM pengguna WHERE id_pengguna = ?";
+
+                        String namaPelanggan;
+
+                        try (java.sql.PreparedStatement psNama =
+                            conn.prepareStatement(sqlNama)) {
+
+                            psNama.setInt(1, idPengguna);
+
+                            try (java.sql.ResultSet rsNama =
+                                psNama.executeQuery()) {
+
+                                if (!rsNama.next()) {
+                                    throw new java.sql.SQLException(
+                                        "Data pelanggan tidak ditemukan."
+                                    );
+                                }
+
+                                namaPelanggan = rsNama.getString("nama_lengkap");
+                            }
+                        }
+
+                        double totalTagihan = totalHarga + ongkir;
+
+                        String metodePembayaran =
+                            rdoTunai.isSelected() ? "Tunai" : "Non Tunai";
+
+                        javax.swing.JOptionPane.showMessageDialog(
+                            this,
+                            "Pesanan berhasil dibuat!\n"
+                            + "Kode Pesanan: " + kodePesanan
+                        );
+
+                        // Form pembayaran akan kita buat pada tahap berikutnya
+                        new PembayaranForm(
+                            idPesanan,
+                            namaPelanggan,
+                            totalTagihan,
+                            metodePembayaran
+                        ).setVisible(true);
+
+                        dispose();
+                    }
+                }
+            }
+        }
+
+    } catch (NumberFormatException e) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this,
+            "Masukkan jumlah atau berat dengan angka yang valid!"
+        );
+
+    } catch (java.sql.SQLException e) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this,
+            "Gagal menyimpan pesanan: " + e.getMessage(),
+            "Database Error",
+            javax.swing.JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
+    
 private void aturTampilan() {
     getContentPane().setBackground(
         new java.awt.Color(245, 248, 252)

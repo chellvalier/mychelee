@@ -29,17 +29,23 @@ public class LandingPage extends javax.swing.JFrame {
      */
 private boolean sudahLogin = false;
 private String usernameAktif = "";
+private int idPengguna = 0;
 private JScrollPane mainScrollPane;
 
 public LandingPage(boolean sudahLogin) {
-    this(sudahLogin, "");
+    this(sudahLogin, "", 0);
 }
 
 public LandingPage(boolean sudahLogin, String username) {
+    this(sudahLogin, username, 0);
+}
+
+public LandingPage(boolean sudahLogin, String username, int idPengguna) {
     this();
 
     this.sudahLogin = sudahLogin;
     this.usernameAktif = username;
+    this.idPengguna = idPengguna;
 
     if (sudahLogin) {
         jButton1.setText("LOG OUT");
@@ -836,6 +842,11 @@ private void aturAdvantagesLayout() {
         btnPesanSekarang.setForeground(new java.awt.Color(255, 255, 255));
         btnPesanSekarang.setText("Pesan Sekarang");
         btnPesanSekarang.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnPesanSekarang.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPesanSekarangActionPerformed(evt);
+            }
+        });
         pnlHero.add(btnPesanSekarang, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 262, 120, 30));
 
         lblHeroTitle1.setFont(new java.awt.Font("Segoe UI", 1, 28)); // NOI18N
@@ -1156,7 +1167,12 @@ private void aturAdvantagesLayout() {
             );
 
         if (pilihan == javax.swing.JOptionPane.YES_OPTION) {
-            new LandingPage(false).setVisible(true);
+            LandingPage landing = new LandingPage(false);
+            landing.setExtendedState(
+                javax.swing.JFrame.MAXIMIZED_BOTH
+            );
+
+            landing.setVisible(true);
             this.dispose();
         }
 
@@ -1171,6 +1187,28 @@ private void aturAdvantagesLayout() {
         this.dispose();
         }
     }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void btnPesanSekarangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPesanSekarangActionPerformed
+        if (!sudahLogin) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Silakan login terlebih dahulu untuk membuat pesanan!",
+                "Login Diperlukan",
+                javax.swing.JOptionPane.INFORMATION_MESSAGE
+            );
+
+            LoginForm login = new LoginForm();
+            login.setVisible(true);
+
+            this.dispose();
+
+        } else {
+
+            PesananForm pesanan = new PesananForm(idPengguna);
+            pesanan.setVisible(true);
+
+        }
+    }//GEN-LAST:event_btnPesanSekarangActionPerformed
 
     /**
      * @param args the command line arguments
