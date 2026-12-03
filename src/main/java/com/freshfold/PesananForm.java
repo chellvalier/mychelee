@@ -9,7 +9,6 @@ package com.freshfold;
  * @author THINKPAD
  */
 public class PesananForm extends javax.swing.JFrame {
-
     private int idPengguna;
     /**
      * Creates new form PesananForm
@@ -28,25 +27,20 @@ public class PesananForm extends javax.swing.JFrame {
         setTitle("Form Pemesanan - Laundritify");
         setDefaultCloseOperation(javax.swing.JFrame.DISPOSE_ON_CLOSE);
 
-        // Group metode pengambilan
         javax.swing.ButtonGroup grupPengambilan = new javax.swing.ButtonGroup();
         grupPengambilan.add(rdoAntarJemput);
         grupPengambilan.add(rdoPickUp);
 
-        // Group metode pembayaran
         javax.swing.ButtonGroup grupPembayaran = new javax.swing.ButtonGroup();
         grupPembayaran.add(rdoTunai);
         grupPembayaran.add(rdoNonTunai);
 
-        // Pilihan default
         rdoPickUp.setSelected(true);
         rdoTunai.setSelected(true);
 
-        // Listener metode pengambilan
         rdoAntarJemput.addActionListener(e -> aturTampilanOngkir());
         rdoPickUp.addActionListener(e -> aturTampilanOngkir());
 
-        // Nama label ringkasan
         lblTotalOngkir.setText("Total Ongkir: Rp0");
         lblTotalHarga.setText("Total Cucian: Rp0");
         lblJumlahBayar.setText("Jumlah yang Harus Dibayar: Rp0");
@@ -309,8 +303,6 @@ public class PesananForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnBatalActionPerformed
 
 private void simpanPesanan() {
-
-    // Validasi pengguna
     if (idPengguna <= 0) {
         javax.swing.JOptionPane.showMessageDialog(
             this,
@@ -321,7 +313,6 @@ private void simpanPesanan() {
         return;
     }
 
-    // Validasi jumlah
     if (txtJumlah.getText().trim().isEmpty()) {
         javax.swing.JOptionPane.showMessageDialog(
             this,
@@ -347,7 +338,6 @@ private void simpanPesanan() {
 
         boolean bedcover = layanan.contains("Bedcover");
 
-        // Bedcover harus menggunakan bilangan bulat
         if (bedcover && jumlah != Math.floor(jumlah)) {
             javax.swing.JOptionPane.showMessageDialog(
                 this,
@@ -356,7 +346,6 @@ private void simpanPesanan() {
             return;
         }
 
-        // Hitung total cucian
         double totalHarga = 0;
 
         switch (layanan) {
@@ -377,23 +366,19 @@ private void simpanPesanan() {
                 break;
         }
 
-        // Hitung ongkir
         double ongkir = rdoAntarJemput.isSelected() ? 10000 : 0;
 
-        // Metode pengambilan
         String metodePengambilan =
             rdoAntarJemput.isSelected()
             ? "Antar Jemput"
             : "Pick Up";
 
-        // Buat kode pesanan otomatis
         String kodePesanan = "ORD"
             + java.util.UUID.randomUUID()
                 .toString()
                 .substring(0, 8)
                 .toUpperCase();
 
-        // Koneksi database
         String url = "jdbc:mysql://localhost:3306/laundritify";
 
         String sql = "INSERT INTO pesanan "
@@ -425,7 +410,6 @@ private void simpanPesanan() {
 
             ps.setString(4, layanan);
 
-            // Berat dan jumlah item disimpan sesuai layanan
             if (bedcover) {
                 ps.setNull(5, java.sql.Types.DECIMAL);
                 ps.setInt(6, (int) jumlah);
@@ -482,7 +466,6 @@ private void simpanPesanan() {
                             + "Kode Pesanan: " + kodePesanan
                         );
 
-                        // Form pembayaran akan kita buat pada tahap berikutnya
                         new PembayaranForm(
                             idPesanan,
                             namaPelanggan,
@@ -617,7 +600,6 @@ private void aturTampilan() {
         }
     );
     
-    // Tampilan rincian biaya
     lblTotalOngkir.setFont(
         new java.awt.Font("Segoe UI", 0, 16)
     );
@@ -633,7 +615,6 @@ private void aturTampilan() {
     );
     lblJumlahBayar.setForeground(java.awt.Color.WHITE);
 
-    // Tombol Buat Pesanan
     btnBuatPesanan.setBackground(
         java.awt.Color.WHITE
     );
@@ -645,7 +626,6 @@ private void aturTampilan() {
     );
     btnBuatPesanan.setFocusPainted(false);
 
-    // Tombol Batal
     btnBatal.setBackground(
         java.awt.Color.RED
     );
@@ -657,7 +637,6 @@ private void aturTampilan() {
     );
     btnBatal.setFocusPainted(false);
     
-    // Efek timbul tombol Buat Pesanan
 btnBuatPesanan.setBorder(
     javax.swing.BorderFactory.createCompoundBorder(
         javax.swing.BorderFactory.createLineBorder(
@@ -720,14 +699,12 @@ private void hitungHarga() {
                 break;
         }
 
-        // Perhitungan ongkir
         double ongkir = 0;
 
         if (rdoAntarJemput.isSelected()) {
             ongkir = 10000;
         }
 
-        // Total pembayaran
         double totalBayar = totalCucian + ongkir;
 
         java.text.NumberFormat format =
@@ -735,7 +712,6 @@ private void hitungHarga() {
                 new java.util.Locale("id", "ID")
             );
 
-        // Tampilkan rincian biaya
         lblTotalOngkir.setText(
             "Total Ongkir: " + format.format(ongkir)
         );

@@ -328,30 +328,24 @@ private void aturHeroLayout() {
             int left = (int)(width * 0.05);
             int textWidth = (int)(width * 0.52);
 
-            // Menghitung posisi tengah vertikal
             int startY = (height - 290) / 2;
 
-            // Welcome
             lblGreeting.setBounds(
                 left, startY, textWidth, 30
             );
 
-            // Judul baris pertama
             lblHeroTitle.setBounds(
                 left, startY + 45, textWidth, 50
             );
 
-            // Judul baris kedua
             lblHeroTitle1.setBounds(
                 left, startY + 95, textWidth, 50
             );
 
-            // Deskripsi
             lblHeroDesc.setBounds(
                 left, startY + 160, textWidth, 40
             );
 
-            // Tombol
             btnPesanSekarang.setBounds(
                 left, startY + 225, 190, 50
             );
@@ -360,7 +354,6 @@ private void aturHeroLayout() {
                 left + 210, startY + 225, 130, 50
             );
 
-            // Gambar di tengah vertikal
             int imageSize = 350;
 
             lblHeroImage.setBounds(
@@ -572,7 +565,6 @@ private void aturAdvantagesLayout() {
     pnlAdvantages.setLayout(null);
     pnlAdvantages.setBackground(new Color(234, 244, 255));
 
-    // Judul section
     lblAdvantagesTitle.setFont(
         new Font("Segoe UI", Font.BOLD, 32)
     );
@@ -585,7 +577,6 @@ private void aturAdvantagesLayout() {
         SwingConstants.CENTER
     );
 
-    // Judul keunggulan
     JLabel[] titles = {
         lblAdvantage1,
         lblAdvantage2,
@@ -606,7 +597,6 @@ private void aturAdvantagesLayout() {
         );
     }
 
-    // Deskripsi keunggulan
     JLabel[] descriptions = {
         lblAdvantageDesc1,
         lblAdvantageDesc2,
@@ -627,7 +617,6 @@ private void aturAdvantagesLayout() {
         );
     }
 
-    // Simbol nomor untuk setiap keunggulan
     JLabel[] icons = {
         new JLabel("01"),
         new JLabel("02"),
@@ -653,19 +642,16 @@ private void aturAdvantagesLayout() {
 
             int width = pnlAdvantages.getWidth();
 
-            // Judul section
             lblAdvantagesTitle.setBounds(
                 0, 35, width, 45
             );
 
-            // Ukuran dan jarak kolom
             int columnWidth = 280;
             int gap = 45;
 
             int totalWidth = (columnWidth * 3) + (gap * 2);
             int startX = (width - totalWidth) / 2;
 
-            // Posisi setiap keunggulan
             for (int i = 0; i < 3; i++) {
 
                 int x = startX + (columnWidth + gap) * i;
@@ -856,6 +842,11 @@ private void aturAdvantagesLayout() {
 
         btnCekHarga.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnCekHarga.setText("cek harga");
+        btnCekHarga.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCekHargaActionPerformed(evt);
+            }
+        });
         pnlHero.add(btnCekHarga, new org.netbeans.lib.awtextra.AbsoluteConstraints(165, 267, -1, -1));
 
         getContentPane().add(pnlHero, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 80, 1000, 450));
@@ -1209,6 +1200,42 @@ private void aturAdvantagesLayout() {
 
         }
     }//GEN-LAST:event_btnPesanSekarangActionPerformed
+
+    private void btnCekHargaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCekHargaActionPerformed
+        String informasiHarga =
+            "<html>"
+            + "<div style='font-family:Segoe UI; padding:10px;'>"
+            + "<h2 style='color:#235B87; text-align:center;'>"
+            + "DAFTAR HARGA LAUNDRITIFY"
+            + "</h2>"
+            + "<hr>"
+            + "<table cellpadding='7' cellspacing='0'>"
+            + "<tr><td><b>Laundry Kiloan</b></td>"
+            + "<td>Rp8.000 / kg</td></tr>"
+            + "<tr><td><b>Laundry Express</b></td>"
+            + "<td>Rp12.000 / kg</td></tr>"
+            + "<tr><td><b>Bedcover Single</b></td>"
+            + "<td>Rp30.000</td></tr>"
+            + "<tr><td><b>Bedcover Double</b></td>"
+            + "<td>Rp40.000</td></tr>"
+            + "</table>"
+            + "<hr>"
+            + "<p style='color:#235B87;'>"
+            + "<b>Biaya Antar Jemput: Rp10.000</b>"
+            + "</p>"
+            + "<p style='font-size:10px;'>"
+            + "Harga dapat dilihat sebelum membuat pesanan."
+            + "</p>"
+            + "</div>"
+            + "</html>";
+
+        javax.swing.JOptionPane.showMessageDialog(
+            this,
+            informasiHarga,
+            "Harga Layanan - Laundritify",
+            javax.swing.JOptionPane.INFORMATION_MESSAGE
+        );
+    }//GEN-LAST:event_btnCekHargaActionPerformed
 
     /**
      * @param args the command line arguments

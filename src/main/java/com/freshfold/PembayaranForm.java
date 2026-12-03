@@ -280,16 +280,12 @@ private void aturTampilanPembayaran() {
 }
 
 private void hitungKembalian() {
-
     try {
-
         double jumlahBayar = Double.parseDouble(
             txtJumlahBayar.getText().trim()
                 .replace(",", ".")
         );
-
         double kembalian = jumlahBayar - totalTagihan;
-
         if (kembalian < 0) {
             lblKembalian.setText(
                 "Uang masih kurang: Rp" +
@@ -301,18 +297,14 @@ private void hitungKembalian() {
                 String.format("%,.0f", kembalian)
             );
         }
-
     } catch (NumberFormatException e) {
-
         lblKembalian.setText("Masukkan jumlah pembayaran yang valid!");
 
     }
 }
 
 private void konfirmasiPembayaran() {
-
     if (metodePembayaran.equals("Tunai")) {
-
         try {
 
             double jumlahBayar = Double.parseDouble(
@@ -329,21 +321,16 @@ private void konfirmasiPembayaran() {
             }
 
             double kembalian = jumlahBayar - totalTagihan;
-
             simpanTransaksi(jumlahBayar, kembalian);
 
         } catch (NumberFormatException e) {
-
             javax.swing.JOptionPane.showMessageDialog(
                     this,
                     "Masukkan jumlah pembayaran yang valid!"
             );
         }
-
     } else {
-
         simpanTransaksi(totalTagihan, 0);
-
     }
 }
 
@@ -355,7 +342,6 @@ private void generateQRCode() {
                 + "|TOTAL: " + totalTagihan;
 
         QRCodeWriter qrCodeWriter = new QRCodeWriter();
-
         BitMatrix bitMatrix = qrCodeWriter.encode(
                 isiQR,
                 BarcodeFormat.QR_CODE,
@@ -365,12 +351,9 @@ private void generateQRCode() {
 
         BufferedImage qrImage =
                 MatrixToImageWriter.toBufferedImage(bitMatrix);
-
         ImageIcon qrIcon = new ImageIcon(qrImage);
-
         lblQRIS.setIcon(qrIcon);
         lblQRIS.setText("");
-
     } catch (WriterException e) {
         javax.swing.JOptionPane.showMessageDialog(
                 this,
@@ -685,7 +668,6 @@ private void aturDesainPembayaran() {
     java.awt.Color warnaTeks =
         new java.awt.Color(45, 55, 72);
 
-    // Judul aplikasi
     lblJudul.setFont(
         new java.awt.Font(
             "Segoe UI",

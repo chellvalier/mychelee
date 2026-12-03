@@ -43,11 +43,9 @@ public class StrukPembayaran {
 
             JasperReport jasperReport =
                     JasperCompileManager.compileReport(reportStream);
-
             Map<String, Object> parameters = new HashMap<>();
 
             parameters.put("kodeTransaksi", kodeTransaksi);
-
             JasperPrint jasperPrint =
                     JasperFillManager.fillReport(
                             jasperReport,
@@ -57,12 +55,9 @@ public class StrukPembayaran {
 
             JasperViewer viewer =
                     new JasperViewer(jasperPrint, false);
-
             viewer.setTitle("Struk Pembayaran - Laundritify");
             viewer.setVisible(true);
-
         } catch (Exception e) {
-
             JOptionPane.showMessageDialog(
                     null,
                     "Gagal menampilkan struk pembayaran!\n"
@@ -70,7 +65,6 @@ public class StrukPembayaran {
                     "Kesalahan Struk",
                     JOptionPane.ERROR_MESSAGE
             );
-
             e.printStackTrace();
         }
     }
